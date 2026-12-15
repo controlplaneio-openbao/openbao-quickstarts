@@ -1,0 +1,57 @@
+networks:
+  default:
+    name: openbao-quickstarts
+
+volumes:
+  data:
+  runtime:
+  tls:
+
+services:
+  openbao:
+    container_name: openbao
+    build: .
+    entrypoint: ["/usr/local/bin/openbao-start.sh"]
+    environment:
+      # Password for the admin user created by openbao.d/05-init-admin.hcl
+      DEMO_ADMIN_PASSWORD: "student"
+      BAO_ADDR: "https://127.0.0.1:8200"
+      BAO_CACERT: "/openbao/tls/ca.pem"
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./openbao.d:/openbao/config:ro,Z
+      - data:/openbao/data
+      - runtime:/openbao/runtime
+      - tls:/openbao/tls
+    healthcheck:
+      test: ["CMD-SHELL", "bao status"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    init: true
+
+  nginx:
+    container_name: nginx
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro,Z
+      - tls:/tls:ro
+    depends_on:
+      openbao:
+        condition: service_healthy
+
+  client:
+    container_name: client
+    build: .
+    environment:
+      BAO_ADDR: "https://openbao:8200"
+      BAO_CACERT: "/tls/ca.pem"
+    volumes:
+      - tls:/tls
+    depends_on:
+      openbao:
+        condition: service_healthy
+    init: true

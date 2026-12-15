@@ -1,8 +1,8 @@
 listener "tcp" {
-  address = "127.0.0.1:8200"
+  address = "0.0.0.0:8200"
 
-  tls_cert_file = "tls/server.pem"
-  tls_key_file  = "tls/server-key.pem"
+  tls_cert_file = "/openbao/tls/server.pem"
+  tls_key_file  = "/openbao/tls/server-key.pem"
 
   tls_min_version = "tls13"
   tls_key_exchange_preferences = [
