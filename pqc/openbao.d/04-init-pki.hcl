@@ -11,9 +11,10 @@ initialize "pki" {
   request "urls" {
     operation = "create"
     path      = "pki/config/urls"
+    # Published over plain HTTP by the nginx container (nginx/default.conf).
     data = {
-      issuing_certificates    = "https://127.0.0.1:8200/v1/pki/ca"
-      crl_distribution_points = "https://127.0.0.1:8200/v1/pki/crl"
+      issuing_certificates    = "http://nginx/ca"
+      crl_distribution_points = "http://nginx/crl"
     }
   }
 
@@ -31,14 +32,14 @@ initialize "pki" {
     }
   }
 
-  # ML-DSA leaf certificates for localhost.
+  # ML-DSA leaf certificates for the OpenBao server.
   request "role" {
     operation = "create"
     path      = "pki/roles/openbao-server"
     data = {
       key_type           = "mldsa"
       key_bits           = 65
-      allowed_domains    = "localhost"
+      allowed_domains    = "localhost,openbao"
       allow_bare_domains = true
       allow_ip_sans      = true
       ttl                = "720h"
